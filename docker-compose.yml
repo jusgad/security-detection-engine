@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  detection-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: security-detection-engine
+    volumes:
+      - ./config:/app/config
+      - ./models_storage:/app/models_storage
+      - ./logs:/app/logs
+      - ./output:/app/output
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: python examples/basic_usage.py
+
+  # Optional: Add a simple API service (for future integration)
+  # api:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   container_name: detection-api
+  #   ports:
+  #     - "8000:8000"
+  #   volumes:
+  #     - ./config:/app/config
+  #     - ./models_storage:/app/models_storage
+  #   command: uvicorn api.main:app --host 0.0.0.0 --port 8000
+
+  # Optional: Add Redis for caching (for future scaling)
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: detection-redis
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis-data:/data
+
+# volumes:
+#   redis-data:

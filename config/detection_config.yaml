@@ -1,0 +1,70 @@
+# Security Detection Engine Configuration
+
+detection:
+  # Isolation Forest Configuration
+  isolation_forest:
+    enabled: true
+    contamination: 0.1  # Expected proportion of anomalies (10%)
+    n_estimators: 100
+    max_samples: 'auto'
+    random_state: 42
+
+  # Statistical Anomaly Detection
+  statistical:
+    enabled: true
+    z_score_threshold: 3.0  # Standard deviations
+    modified_z_score_threshold: 3.5
+    ewma_alpha: 0.3  # Smoothing factor for EWMA
+    percentile_threshold: 99  # 99th percentile
+
+  # Clustering Configuration
+  clustering:
+    enabled: true
+    algorithm: 'dbscan'  # dbscan or kmeans
+    dbscan_eps: 0.5
+    dbscan_min_samples: 5
+    kmeans_n_clusters: 5
+
+  # Time window for behavioral baselines (in seconds)
+  baseline_window: 86400  # 24 hours
+
+  # Minimum samples required for training
+  min_training_samples: 100
+
+# Alert Scoring Configuration
+scoring:
+  # Weight for different detection methods
+  weights:
+    isolation_forest: 0.4
+    statistical: 0.3
+    clustering: 0.3
+
+  # Alert thresholds
+  thresholds:
+    critical: 0.9  # Risk score >= 0.9
+    high: 0.75
+    medium: 0.5
+    low: 0.25
+
+  # Alert rate limiting (max alerts per time window)
+  rate_limiting:
+    enabled: true
+    max_alerts_per_minute: 100
+
+# Model Management
+models:
+  storage_path: './models_storage'
+  auto_save: true
+  versioning: true
+  retention_days: 30
+
+# Logging Configuration
+logging:
+  level: 'INFO'  # DEBUG, INFO, WARNING, ERROR
+  format: '<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan> - <level>{message}</level>'
+  output:
+    console: true
+    file: true
+    file_path: './logs/detection_engine.log'
+    rotation: '500 MB'
+    retention: '10 days'
